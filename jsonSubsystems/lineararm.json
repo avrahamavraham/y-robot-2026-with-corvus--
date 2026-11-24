@@ -1,9 +1,9 @@
 {
   "schema_version": "1",
   "class_name" : "LinearArm",
-  "gear_ratio": 45,
+  "gear_ratio": 11.6666666,
   "mass_kg": 5.3,
-  "drum_radius_m": 0.0159,
+  "drum_radius_m": 0.2873,
   "max_height_m": 0.157561,
   "motor_initial_configs": [
     {
@@ -41,7 +41,7 @@
           "name": "SensorToMechanismRatio",
           "type": "double",
           "units": "Scalar",
-          "param_value": 45
+          "param_value": 11.66666
         }
       ]
     },
@@ -52,7 +52,7 @@
           "name": "kP",
           "type": "double",
           "units": "Scalar",
-          "param_value": 4.0
+          "param_value": 0
         },
         {
           "name": "kI",
@@ -64,31 +64,31 @@
           "name": "kD",
           "type": "double",
           "units": "Scalar",
-          "param_value": 2
+          "param_value": 0
         },
         {
           "name": "kS",
           "type": "double",
           "units": "Scalar",
-          "param_value": 1.2
+          "param_value": 0
         },
         {
           "name": "kV",
           "type": "double",
           "units": "Scalar",
-          "param_value": 5.600691443
+          "param_value": 0
         },
         {
           "name": "kA",
           "type": "double",
           "units": "Scalar",
-          "param_value": 0.000264564
+          "param_value": 0
         },
         {
           "name": "kG",
           "type": "double",
           "units": "Scalar",
-          "param_value": 0.011690547
+          "param_value": 0
         },
         {
           "name": "GravityType",
@@ -177,7 +177,7 @@
   "setpoints": [
     {
       "name": "in",
-      "target_m": 0.117561
+      "target_m": 0.55
     },
     {
       "name": "out",

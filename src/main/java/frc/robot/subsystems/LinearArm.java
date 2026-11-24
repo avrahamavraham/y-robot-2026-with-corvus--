@@ -48,7 +48,7 @@ import edu.wpi.first.wpilibj2.command.button.Trigger;
 public class LinearArm extends SubsystemBase {
     /** Position setpoints for the elevator. */
     public enum Setpoint {
-        in(Meters.of(0.117561)),
+        in(Meters.of(0.55)),
         out(Meters.of(0));
 
         /** The position target of the setpoint in angular units. */
@@ -68,15 +68,13 @@ public class LinearArm extends SubsystemBase {
 
     private static final int kNumConfigAttempts = 2;
 
-    private static final double kGearRatio = 45;
-    private static final Distance kDrumRadius = Meters.of(0.0159);
+    private static final double kGearRatio = 11.6666666;
+    private static final Distance kDrumRadius = Meters.of(0.2873);
     private static final Distance kMaxHeight = Meters.of(0.157561);
 
     /* leader and follower motors */
     private final CANBus kCANBus = new CANBus("subsystems");
     private final TalonFX leaderMotor = new TalonFX(55, kCANBus);
-    // private final TalonFX leaderMotor = TalonFX.none();
-
 
     /* device status signals */
     private final StatusSignal<Angle> leaderMotorPosition = leaderMotor.getPosition(false);
@@ -128,17 +126,17 @@ public class LinearArm extends SubsystemBase {
     private static final TalonFXConfiguration leaderInitialConfigs = motorInitialConfigs.clone()
         .withFeedback(
             motorInitialConfigs.Feedback.clone()
-                .withSensorToMechanismRatio(45)
+                .withSensorToMechanismRatio(11.66666)
         )
         .withSlot0(
             motorInitialConfigs.Slot0.clone()
-                .withKP(4)
+                .withKP(0)
                 .withKI(0)
-                .withKD(2)
-                .withKS(1.2)
-                .withKV(5.600691443)
-                .withKA(0.000264564)
-                .withKG(0.011690547)
+                .withKD(0)
+                .withKS(0)
+                .withKV(0)
+                .withKA(0)
+                .withKG(0)
                 .withGravityType(GravityTypeValue.Elevator_Static)
         )
         .withMotionMagic(

@@ -36,7 +36,7 @@ import edu.wpi.first.wpilibj2.command.button.Trigger;
 public class Kicker extends SubsystemBase {
     /** Velocity setpoints for the kicker. */
     public enum Setpoint {
-        kicking(RotationsPerSecond.of(80)),
+        kicking(RotationsPerSecond.of(60)),
         stop(RotationsPerSecond.of(0));
 
         /** The leaderMotor velocity target of the setpoint. */
@@ -47,12 +47,12 @@ public class Kicker extends SubsystemBase {
         }
     }
 
-    private static final int kNumConfigAttempts = 2;
+    private static final int kNumConfigAttempts = 5;
 
     private static final double kGearRatio = 1.25;
 
     /* leader and follower motors */
-    private final CANBus kCANBus = new CANBus("canivore");
+    private final CANBus kCANBus = new CANBus("subsystems");
     private final TalonFX leaderMotor = new TalonFX(35, kCANBus);
 
     /* device status signals */
@@ -97,7 +97,7 @@ public class Kicker extends SubsystemBase {
     private final TalonFXConfiguration leaderMotorConfigs = talonFXInitialConfigs.clone()
         .withMotorOutput(
             talonFXInitialConfigs.MotorOutput.clone()
-                .withInverted(InvertedValue.CounterClockwise_Positive)
+                .withInverted(InvertedValue.Clockwise_Positive)
         )
         .withFeedback(
             talonFXInitialConfigs.Feedback.clone()
@@ -121,7 +121,7 @@ public class Kicker extends SubsystemBase {
 
 
         /* set the default command to neutral output */
-        setDefaultCommand(coast());
+        // setDefaultCommand(coast());
 
         SmartDashboard.putData("Kicker leaderMotor", leaderMotorMech2d);
 
@@ -155,6 +155,8 @@ public class Kicker extends SubsystemBase {
         return new Trigger(() ->
             leaderMotorVelocity
                 .isNear(leaderMotorSetpointRequest.getVelocityMeasure(), threshold)
+        ).and(()->
+            !leaderMotorVelocity.isNear(RotationsPerSecond.of(0), RotationsPerSecond.of(1))
         );
     }
 
@@ -170,7 +172,7 @@ public class Kicker extends SubsystemBase {
             leaderMotor.setControl(
                 leaderMotorSetpointRequest.withVelocity(target.leaderMotorTarget)
             );
-        });
+        }).finallyDo(()->leaderMotor.setVoltage(0));
     }
 
     /**

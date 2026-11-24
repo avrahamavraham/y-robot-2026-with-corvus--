@@ -15,14 +15,15 @@ import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import frc.lib.AllianceFlipUtil;
 import frc.lib.FieldConstants;
 import frc.lib.ShootOnTheMoveSolver;
+import frc.robot.subsystems.CommandSwerveDrivetrain;
 
 /** Add your docs here. */
 public class Utils {
     //shot on the move
-    private static Subsystems subs;
     private static ShootOnTheMoveSolver shootOnTheMoveSolver;
     private static ShootOnTheMoveSolver shootOnTheMoveSolverPass;
     public static Supplier<Translation2d> hubPoseSupllier = ()-> AllianceFlipUtil.apply(FieldConstants.Hub.innerCenterPoint.toTranslation2d());
@@ -35,7 +36,7 @@ public class Utils {
     private static Rotation2d yaw = Rotation2d.kZero;
     private static boolean isUpdated = false;
 
-    public static DoubleSupplier rPMSupplier = ()-> { refresh(); return sol.rpm(); };
+    public static DoubleSupplier RpsSupplier = ()-> { refresh(); return sol.rpm()/60; };
     public static Supplier<Rotation2d> YawSupllier = ()-> { refresh(); return yaw; };
     // The solver reuses one Solution object, so this is the same object every loop.
     //pass
@@ -48,16 +49,18 @@ public class Utils {
 
     /** Solves at most once per loop, and only when something reads rPMSupplier / YawSupllier. */
     private static void refresh() {
-        if (isUpdated || subs == null) {
+        if (isUpdated) {
             return;
         }
         sol = shootOnTheMoveSolver.calculate();
+        SmartDashboard.putNumber("RpmToShot", sol.rpm()/60);
         yaw = sol.chassisYaw(); // one small allocation per loop, only while shooting
+        SmartDashboard.putNumber("AngleTOShot",sol.chassisYawRad());
         isUpdated = true;
         refreshPass();
     }
         private static void refreshPass() {
-        if (isUpdatedPass || subs == null) {
+        if (isUpdatedPass) {
             return;
         }
         solPass = shootOnTheMoveSolverPass.calculate();
@@ -66,9 +69,8 @@ public class Utils {
     }
 
 
-    public static void init(Subsystems sub){
-        subs = sub;
-        passPose = ()-> sub.drivetrain.getState().Pose.nearest(List.of(
+    public static void init(CommandSwerveDrivetrain drivetrain){
+        passPose = ()-> drivetrain.getState().Pose.nearest(List.of(
         AllianceFlipUtil.apply(new Pose2d(2.5,5.5,Rotation2d.kZero)),
         AllianceFlipUtil.apply(new Pose2d(2.5,FieldConstants.fieldWidth - 5.5,Rotation2d.kZero)))).getTranslation();
         ShootOnTheMoveSolver.Config config = new ShootOnTheMoveSolver.Config()
@@ -116,13 +118,13 @@ public class Utils {
         .wheelDiameterMeters(Inch.of(3).in(Meter))
         .shooterFacingDeg(180);
         shootOnTheMoveSolver = new ShootOnTheMoveSolver(
-        ()-> sub.drivetrain.getState().Pose,
-        ()-> ChassisSpeeds.fromRobotRelativeSpeeds(sub.drivetrain.getState().Speeds, sub.drivetrain.getState().Pose.getRotation()),
+        ()-> drivetrain.getState().Pose,
+        ()-> ChassisSpeeds.fromRobotRelativeSpeeds(drivetrain.getState().Speeds, drivetrain.getState().Pose.getRotation()),
         hubPoseSupllier,
         config);
         shootOnTheMoveSolverPass = new ShootOnTheMoveSolver(
-        ()-> sub.drivetrain.getState().Pose,
-        ()-> ChassisSpeeds.fromRobotRelativeSpeeds(sub.drivetrain.getState().Speeds, sub.drivetrain.getState().Pose.getRotation()) ,
+        ()-> drivetrain.getState().Pose,
+        ()-> ChassisSpeeds.fromRobotRelativeSpeeds(drivetrain.getState().Speeds, drivetrain.getState().Pose.getRotation()) ,
         passPose,
         config);
     }

@@ -4,10 +4,13 @@
 
 package frc.robot;
 
+import static edu.wpi.first.units.Units.RotationsPerSecond;
+
 import com.ctre.phoenix6.HootAutoReplay;
 
 import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Alert.AlertType;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.TimedRobot;
 import edu.wpi.first.wpilibj.Timer;
@@ -41,7 +44,7 @@ public class Robot extends TimedRobot {
     public void robotPeriodic() {
         checkMemory();
         Utils.UpdateLoop();
-        // System.out.println(HootReplay.isFileLoaded());
+        SmartDashboard.putBoolean("isAtSpeed", m_robotContainer.subsystems.indexer.createIsNearTargetTrigger(RotationsPerSecond.of(2)).getAsBoolean());
         m_timeAndJoystickReplay.update();
         m_robotContainer.Periodic();
         CommandScheduler.getInstance().run();

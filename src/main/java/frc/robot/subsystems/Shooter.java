@@ -56,12 +56,12 @@ public class Shooter extends SubsystemBase {
     private static final double kGearRatio = 1;
 
     /* leader and follower motors */
-    private final CANBus kCANBus = new CANBus("canivore");
+    private final CANBus kCANBus = new CANBus("subsystems");
     private final TalonFX leaderMotor = new TalonFX(40, kCANBus);
     private final TalonFX followerMotor1 = new TalonFX(41, kCANBus);
     private final TalonFX followerMotor2 = new TalonFX(42, kCANBus);
     private final TalonFX followerMotor3 = new TalonFX(43, kCANBus);
-
+    
     /* device status signals */
     private final StatusSignal<AngularVelocity> leaderMotorVelocity = leaderMotor.getVelocity(false);
     private final StatusSignal<Current> leaderMotorTorqueCurrent = leaderMotor.getTorqueCurrent(false);
@@ -104,7 +104,7 @@ public class Shooter extends SubsystemBase {
     private final TalonFXConfiguration leaderMotorConfigs = talonFXInitialConfigs.clone()
         .withMotorOutput(
             talonFXInitialConfigs.MotorOutput.clone()
-                .withInverted(InvertedValue.Clockwise_Positive)
+                .withInverted(InvertedValue.CounterClockwise_Positive)
         )
         .withFeedback(
             talonFXInitialConfigs.Feedback.clone()
@@ -204,6 +204,8 @@ public class Shooter extends SubsystemBase {
         return new Trigger(() ->
             leaderMotorVelocity
                 .isNear(leaderMotorSetpointRequest.getVelocityMeasure(), threshold)
+        ).and(()->
+            !leaderMotorVelocity.isNear(RotationsPerSecond.of(0), RotationsPerSecond.of(1))
         );
     }
 

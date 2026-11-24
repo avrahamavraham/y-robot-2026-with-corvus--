@@ -55,7 +55,7 @@ public class IntakeRoller extends SubsystemBase {
     private static final double kGearRatio = 2;
 
     /* leader and follower motors */
-    private final CANBus kCANBus = new CANBus("canivore");
+    private final CANBus kCANBus = new CANBus("subsystems");
     private final TalonFX leaderMotor = new TalonFX(50, kCANBus);
     private final TalonFX followerMotor = new TalonFX(51, kCANBus);
 

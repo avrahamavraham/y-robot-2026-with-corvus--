@@ -27,7 +27,7 @@ public class CommandCollection {
 
     // shooter function and commands
     public Command runShooterToRpmHub() {
-        return sub.shooter.drive(Utils.rPMSupplier);
+        return sub.shooter.drive(Utils.RpsSupplier);
     }
     public Command runAlignHub() {
         SwerveRequest.FieldCentricFacingAngle facingAngle = new FieldCentricFacingAngle()

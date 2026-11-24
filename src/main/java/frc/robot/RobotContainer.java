@@ -13,8 +13,6 @@ import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
 import edu.wpi.first.math.controller.PIDController;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
@@ -23,7 +21,6 @@ import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
-import frc.lib.PathFinding.PathFinding;
 import frc.robot.Commands.CommandCollection;
 import frc.robot.generated.TunerConstants;
 import frc.robot.lib.BLine.FollowPath;
@@ -56,7 +53,7 @@ public class RobotContainer {
 
     public RobotContainer() {
         configureBindings();
-        Utils.init(subsystems);
+        Utils.init(subsystems.drivetrain);
         InitAutoChosser();
     }
 
@@ -72,9 +69,9 @@ public class RobotContainer {
         .andThen(commandCollction.runFullShot()));
         FirstpathBuilder.withShouldMirror(()-> false);
         pathBuilder.withShouldMirror(()-> false);
-        PathFinding pathFinding = 
-            new PathFinding(PathFinding.load("Navgrid.json", 0.8), pathBuilder, subsystems.drivetrain);
-        autoChooser.addOption("Path find", pathFinding.PathfindAndFollow(new Pose2d(1, 5, Rotation2d.k180deg)));
+        // PathFinding pathFinding = 
+            // new PathFinding(PathFinding.load("Navgrid.json", 0.8), pathBuilder, subsystems.drivetrain);
+        // autoChooser.addOption("Path find", pathFinding.PathfindAndFollow(new Pose2d(1, 5, Rotation2d.k180deg)));
         autoChooser.setDefaultOption("none", Commands.print("None"));
         SmartDashboard.putData("AutoChooser", autoChooser);
     }
@@ -89,7 +86,7 @@ public class RobotContainer {
         
 
         Controllers.driveController.L2().onTrue(commandCollction.ChangeIntake());
-        Controllers.driveController.R2().whileTrue(commandCollction.runFullShot());
+        Controllers.driveController.circle().whileTrue(commandCollction.runFullShot());
         Controllers.driveController.R1().whileTrue(commandCollction.runFullShotPass());
 
     }
@@ -104,19 +101,19 @@ public class RobotContainer {
         return autoChooser.getSelected();
     }
     private Kicker.Setpoint kickerSetpoint = Kicker.Setpoint.stop;
-    private Shooter.Setpoint shooterSetpoint = Shooter.Setpoint.Near;
+    // private Shooter.Setpoint shooterSetpoint = Shooter.Setpoint.Near;
     private Indexer.Setpoint indexerSetpoint = Indexer.Setpoint.stop;
     private void ShooterBinding() {
-        subsystems.shooter.setDefaultCommand(subsystems.shooter.drive(()->{return shooterSetpoint;}));
+        // subsystems.shooter.setDefaultCommand(subsystems.shooter.drive(()->{return shooterSetpoint;}));
         subsystems.shooter.createIsNearTargetTrigger(RotationsPerSecond.of(2)).onTrue(Commands.runOnce(()->{
             indexerSetpoint = Indexer.Setpoint.index;
-        })).onTrue(Commands.runOnce(()->{
+        })).onFalse (Commands.runOnce(()->{
             indexerSetpoint = Indexer.Setpoint.stop;
         }));
         subsystems.indexer.setDefaultCommand(subsystems.indexer.drive(()->{return indexerSetpoint;}));
-        subsystems.indexer.createIsNearTargetTrigger(RotationsPerSecond.of(1)).onTrue(Commands.runOnce(()->{
+        subsystems.indexer.createIsNearTargetTrigger(RotationsPerSecond.of(2)).onTrue(Commands.runOnce(()->{
             kickerSetpoint = Kicker.Setpoint.kicking;
-        })).onTrue(Commands.runOnce(()->{
+        })).onFalse(Commands.runOnce(()->{
             kickerSetpoint = Kicker.Setpoint.stop;
         }));
         subsystems.kicker.setDefaultCommand(subsystems.kicker.drive(()->{return kickerSetpoint;}));

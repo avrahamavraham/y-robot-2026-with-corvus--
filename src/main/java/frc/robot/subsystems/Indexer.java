@@ -97,7 +97,7 @@ public class Indexer extends SubsystemBase {
     private final TalonFXConfiguration leaderMotorConfigs = talonFXInitialConfigs.clone()
         .withMotorOutput(
             talonFXInitialConfigs.MotorOutput.clone()
-                .withInverted(InvertedValue.CounterClockwise_Positive)
+                .withInverted(InvertedValue.Clockwise_Positive)
         )
         .withFeedback(
             talonFXInitialConfigs.Feedback.clone()
@@ -105,12 +105,12 @@ public class Indexer extends SubsystemBase {
         )
         .withSlot0(
             talonFXInitialConfigs.Slot0.clone()
-                .withKP(0.503281084)
+                .withKP(1.544)
                 .withKI(0)
                 .withKD(0)
                 .withKS(0.29879)
-                .withKV(0.829649092)
-                .withKA(0.133293018)
+                .withKV(0.8)
+                .withKA(0.00171)
         );
 
     public Indexer() {
@@ -155,6 +155,8 @@ public class Indexer extends SubsystemBase {
         return new Trigger(() ->
             leaderMotorVelocity
                 .isNear(leaderMotorSetpointRequest.getVelocityMeasure(), threshold)
+        ).and(()->
+            !leaderMotorVelocity.isNear(RotationsPerSecond.of(0), RotationsPerSecond.of(1))
         );
     }
 
@@ -170,7 +172,7 @@ public class Indexer extends SubsystemBase {
             leaderMotor.setControl(
                 leaderMotorSetpointRequest.withVelocity(target.leaderMotorTarget)
             );
-        });
+        }).finallyDo(()-> leaderMotor.setVoltage(0));
     }
 
     /**

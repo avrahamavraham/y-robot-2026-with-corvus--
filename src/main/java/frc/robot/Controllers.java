@@ -28,7 +28,8 @@ public class Controllers {
             .onFalse(Commands.runOnce(() -> sim.setCrossButton(false)).ignoringDisable(true));
 
     // B -> Circle
-    xbox.b().onTrue(Commands.runOnce(() -> sim.setCircleButton(true)).ignoringDisable(true))
+    xbox.
+    b().onTrue(Commands.runOnce(() -> sim.setCircleButton(true)).ignoringDisable(true))
             .onFalse(Commands.runOnce(() -> sim.setCircleButton(false)).ignoringDisable(true));
 
     // X -> Square
